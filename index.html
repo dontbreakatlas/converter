@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Convert — change many files to another format, safely</title>
+<meta name="description" content="Convert a whole folder of photos (including iPhone HEIC), videos, audio or documents to another format, or make them smaller. Runs in your browser; your files never leave your computer.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f6f5c"/><path d="M12 16a9 9 0 0 1 15.5-4.5M28 24a9 9 0 0 1-15.5 4.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M28 7v5h-5M12 33v-5h5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="33" r="4" fill="#ff7a59"/></svg>
+    <div><div class="name">Convert</div><div class="tag">Change many files to another format — safely</div></div>
+  </div>
+  <div class="private">🔒 Your files never leave your computer</div>
+</header>
+
+<div id="browserNote" class="note hide"></div>
+
+<main class="layout">
+<fieldset id="setup" class="steps">
+
+  <section class="card" id="s1">
+    <h2><span class="num">1</span>Choose your files</h2>
+    <div id="drop" class="drop" tabindex="0" role="button" aria-describedby="dropHelp">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14a4 4 0 0 1 4-4h9l4 5h15a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#e3f1ec" stroke="#1f6f5c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 22v10m-5-5 5-5 5 5" fill="none" stroke="#1f6f5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="dropBig" id="dropBig">Drop a folder here</div>
+      <div class="dropSmall" id="dropHelp">or <u>click to choose a folder</u></div>
+    </div>
+    <div class="row"><button type="button" class="link" id="pickFiles">Choose single files instead</button></div>
+    <div id="picked" class="picked hide">
+      <div class="pickedName" id="pickedName"></div>
+      <div id="found" class="found"></div>
+      <label class="check"><input type="checkbox" id="sub"> Also look inside folders within this folder</label>
+    </div>
+    <input type="file" id="inFolder" webkitdirectory multiple hidden>
+    <input type="file" id="inFiles" multiple hidden>
+  </section>
+
+  <section class="card off" id="s2">
+    <h2><span class="num">2</span>What do you want to convert?</h2>
+    <div class="tiles" id="kinds"></div>
+  </section>
+
+  <section class="card off" id="s3">
+    <h2><span class="num">3</span>Change the format</h2>
+    <div class="fromto">
+      <label>From <select id="from"></select></label>
+      <span class="arrow" aria-hidden="true">→</span>
+      <label>To <select id="to"></select></label>
+    </div>
+    <div class="opts">
+      <div id="qualityRow" class="optrow hide"><span class="ol">Quality</span>
+        <div class="seg" role="radiogroup" aria-label="Quality"><label><input type="radio" name="q" value="best" checked><span>Best</span></label><label><input type="radio" name="q" value="balanced"><span>Balanced</span></label><label><input type="radio" name="q" value="small"><span>Smaller files</span></label></div></div>
+      <div id="sizeRow" class="optrow hide"><label class="ol" for="sz">Size</label><select id="sz"></select></div>
+    </div>
+    <div id="status" class="status"></div>
+  </section>
+
+  <section class="card off" id="s4">
+    <h2><span class="num">4</span>Where should the new files go?</h2>
+    <div class="choices">
+      <label class="choice" id="destSameWrap"><input type="radio" name="dest" value="same" checked><span><b>In the same folder as the originals</b></span></label>
+      <label class="choice"><input type="radio" name="dest" value="other"><span><b>In a different folder</b><small id="outName">You'll choose it next</small></span><button type="button" class="btn2" id="pickOut">Choose folder</button></label>
+    </div>
+    <label class="check"><input type="checkbox" id="mk"> Put them in a new folder named <input id="mkName" value="converted" maxlength="60" aria-label="New folder name"></label>
+    <label class="check selectline">If a file with the same name is already there:
+      <select id="dup"><option value="keep">keep both (add a number)</option><option value="skip">skip it</option></select></label>
+  </section>
+
+  <section class="card off" id="s5">
+    <h2><span class="num">5</span>What should happen to the original files?</h2>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="old" value="keep" checked><span><b>Keep them</b> <em class="rec">recommended</em><small>Nothing is removed. You can always go back.</small></span></label>
+      <label class="choice"><input type="radio" name="old" value="move"><span><b>Move them into a folder called "_originals"</b><small>Keeps things tidy. Nothing is removed.</small></span></label>
+      <label class="choice"><input type="radio" name="old" value="delete"><span><b>Delete them to free up space</b><small>Each original is deleted only after its new file is saved and checked.</small></span></label>
+    </div>
+    <div id="risk" class="risk hide"></div>
+  </section>
+
+</fieldset>
+
+<aside class="side">
+  <div class="card sum" id="sum">
+    <h2>Ready?</h2>
+    <dl id="sumList"><dt>Files</dt><dd>Choose your files first</dd></dl>
+    <button type="button" id="go" class="go" disabled>Convert</button>
+    <div id="prog" class="hide">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barI"></i></div>
+      <div id="pt" class="pt" aria-live="polite"></div>
+      <div id="ctl" class="ctl hide"><button type="button" class="btn2" id="pause">Pause</button><button type="button" class="btn2" id="stop">Stop</button></div>
+      <div id="result" class="result hide"></div>
+      <details id="det"><summary>Show details</summary><div id="log"></div></details>
+    </div>
+  </div>
+  <p class="foot">Works best in Chrome or Edge on a computer. Nothing is uploaded: all converting happens in your browser. <a href="privacy.html">Privacy</a></p>
+</aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
